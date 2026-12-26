@@ -84,7 +84,7 @@ def activity_metrics_line2(dfs: Dict[str, pd.DataFrame]) -> None:
 
     with col2:
         if total_distance is not None and not total_distance.empty:
-            dist_km = total_distance.iloc[0]["value"]
+            dist_km = total_distance.iloc[0]["value"] * 1.60934  # stored in miles
             st.metric("Total Distance", f"{dist_km:.2f} km")
         else:
             st.metric("Distance", "N/A")
@@ -183,7 +183,7 @@ def activity_metrics_avgs2(dfs: Dict[str, pd.DataFrame]) -> None:
 
     with col2:
         if total_distance is not None and not total_distance.empty:
-            avg_dist_km = total_distance["value"].mean()
+            avg_dist_km = total_distance["value"].mean() * 1.60934  # stored in miles
             st.metric("Avg Distance", f"{avg_dist_km:.2f} km")
         else:
             st.metric("Avg Distance", "N/A")
@@ -250,7 +250,11 @@ def activity_summary_table(dfs: Dict[str, pd.DataFrame]) -> None:
             if pd.notna(row.get("distance")) and row.get("distance", 0) > 0
             else "-"
             ),
-            "Calories": f"{int(row.get('calories', 0))} cal",
+            "Calories": (
+            f"{int(row.get('calories'))} cal"
+            if pd.notna(row.get("calories"))
+            else "-"
+            ),
             "Avg HR": (
             f"{int(row.get('averageHeartRate', 0))} bpm"
             if pd.notna(row.get("averageHeartRate"))
