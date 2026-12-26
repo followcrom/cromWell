@@ -261,8 +261,11 @@ def render_activity_details(activity: pd.Series, df_hr: pd.DataFrame, df_gps: pd
             st.metric("Avg HR", "N/A")
 
     with col4:
-        calories = activity.get("calories", 0)
-        st.metric("Calories", f"{int(calories)}")
+        calories = activity.get("calories")
+        if pd.notna(calories):
+            st.metric("Calories", f"{int(calories)}")
+        else:
+            st.metric("Calories", "N/A")
 
     # Activity-specific HR analysis
     if df_hr is not None and not df_hr.empty:

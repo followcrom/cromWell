@@ -250,7 +250,11 @@ def activity_summary_table(dfs: Dict[str, pd.DataFrame]) -> None:
             if pd.notna(row.get("distance")) and row.get("distance", 0) > 0
             else "-"
             ),
-            "Calories": f"{int(row.get('calories', 0))} cal",
+            "Calories": (
+            f"{int(row.get('calories'))} cal"
+            if pd.notna(row.get("calories"))
+            else "-"
+            ),
             "Avg HR": (
             f"{int(row.get('averageHeartRate', 0))} bpm"
             if pd.notna(row.get("averageHeartRate"))
