@@ -14,6 +14,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from components import (
+    MILES_TO_KM,
     extract_activity_time_window,
     create_hr_timeline,
     create_hourly_steps_chart,
@@ -249,7 +250,7 @@ def render_activity_details(activity: pd.Series, df_hr: pd.DataFrame, df_gps: pd
     with col2:
         distance = activity.get("distance")
         if pd.notna(distance) and distance > 0:
-            st.metric("Distance", f"{distance * 1.60934:.2f} km / {distance:.2f} mi")
+            st.metric("Distance", f"{distance * MILES_TO_KM:.2f} km / {distance:.2f} mi")
         else:
             st.metric("Distance", "N/A")
 

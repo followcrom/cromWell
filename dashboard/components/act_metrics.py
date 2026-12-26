@@ -8,6 +8,19 @@ import streamlit as st
 import pandas as pd
 from typing import Dict, Any, Optional, List, Tuple
 
+# Distances are stored in miles
+MILES_TO_KM = 1.60934
+
+
+def _has_value(df: Optional[pd.DataFrame]) -> bool:
+    """True if the first row of a daily summary holds a usable value."""
+    return df is not None and not df.empty and pd.notna(df.iloc[0]["value"])
+
+
+def _has_any_value(df: Optional[pd.DataFrame]) -> bool:
+    """True if at least one row holds a value, so its mean is not NaN."""
+    return df is not None and not df.empty and df["value"].notna().any()
+
 
 def activity_metrics_line1(dfs: Dict[str, pd.DataFrame]) -> None:
     """
@@ -24,28 +37,28 @@ def activity_metrics_line1(dfs: Dict[str, pd.DataFrame]) -> None:
     col1, col2, col3, col4 = st.columns(4)
 
     with col1:
-        if total_steps is not None and not total_steps.empty:
+        if _has_value(total_steps):
             steps = int(total_steps.iloc[0]["value"])
             st.metric("Steps", f"{steps:,}", delta=None)
         else:
             st.metric("Steps", "N/A")
 
     with col2:
-        if resting_hr is not None and not resting_hr.empty:
+        if _has_value(resting_hr):
             hr = int(resting_hr.iloc[0]["value"])
             st.metric("Resting HR", f"{hr} bpm")
         else:
             st.metric("Resting HR", "N/A")
 
     with col3:
-        if df_breathing is not None and not df_breathing.empty:
+        if _has_value(df_breathing):
             br = df_breathing["value"].iloc[0]
             st.metric("Breathing Rate", f"{br:.1f} br/min")
         else:
             st.metric("Breathing Rate", "N/A")
 
     with col4:
-        if total_calories is not None and not total_calories.empty:
+        if _has_value(total_calories):
             cals = int(total_calories.iloc[0]["value"])
             st.metric("Calories", f"{cals:,}")
         else:
@@ -83,11 +96,11 @@ def activity_metrics_line2(dfs: Dict[str, pd.DataFrame]) -> None:
             st.metric("Logged Activities", "0")
 
     with col2:
-        if total_distance is not None and not total_distance.empty:
-            dist_km = total_distance.iloc[0]["value"] * 1.60934  # stored in miles
+        if _has_value(total_distance):
+            dist_km = total_distance.iloc[0]["value"] * MILES_TO_KM
             st.metric("Total Distance", f"{dist_km:.2f} km")
         else:
-            st.metric("Distance", "N/A")
+            st.metric("Total Distance", "N/A")
 
 
     with col3:
@@ -126,21 +139,21 @@ def activity_metrics_avgs1(dfs: Dict[str, pd.DataFrame]) -> None:
     col1, col2, col3, col4 = st.columns(4)
 
     with col1:
-        if total_steps is not None and not total_steps.empty:
+        if _has_any_value(total_steps):
             avg_steps = int(total_steps["value"].mean())
             st.metric("Avg Steps", f"{avg_steps:,}")
         else:
             st.metric("Avg Steps", "N/A")
 
     with col2:
-        if resting_hr is not None and not resting_hr.empty:
+        if _has_any_value(resting_hr):
             avg_hr = int(resting_hr["value"].mean())
             st.metric("Avg Resting HR", f"{avg_hr} bpm")
         else:
             st.metric("Avg Resting HR", "N/A")
 
     with col3:
-        if df_breathing is not None and not df_breathing.empty:
+        if _has_any_value(df_breathing):
             avg_br = df_breathing["value"].mean()
             st.metric("Avg Breathing Rate", f"{avg_br:.1f} br/min")
         else:
@@ -148,7 +161,7 @@ def activity_metrics_avgs1(dfs: Dict[str, pd.DataFrame]) -> None:
 
 
     with col4:
-        if total_calories is not None and not total_calories.empty:
+        if _has_any_value(total_calories):
             avg_cals = int(total_calories["value"].mean())
             st.metric("Avg Calories", f"{avg_cals:,}")
         else:
@@ -182,8 +195,8 @@ def activity_metrics_avgs2(dfs: Dict[str, pd.DataFrame]) -> None:
             st.metric("Total Logged Activities", "0")
 
     with col2:
-        if total_distance is not None and not total_distance.empty:
-            avg_dist_km = total_distance["value"].mean() * 1.60934  # stored in miles
+        if _has_any_value(total_distance):
+            avg_dist_km = total_distance["value"].mean() * MILES_TO_KM
             st.metric("Avg Distance", f"{avg_dist_km:.2f} km")
         else:
             st.metric("Avg Distance", "N/A")
@@ -241,7 +254,7 @@ def activity_summary_table(dfs: Dict[str, pd.DataFrame]) -> None:
             "Start": row["time"].strftime("%H:%M"),
             "Duration": f"{int(duration_min)} min",
             "Distance (km)": (
-            f"{row.get('distance', 0) * 1.60934:.2f}"
+            f"{row.get('distance', 0) * MILES_TO_KM:.2f}"
             if pd.notna(row.get("distance")) and row.get("distance", 0) > 0
             else "-"
             ),

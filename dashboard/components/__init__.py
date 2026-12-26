@@ -27,6 +27,7 @@ from .sleep_plots import (
 )
 
 from .act_metrics import (
+    MILES_TO_KM,
     activity_metrics_line1,
     activity_metrics_line2,
     activity_metrics_avgs1,
@@ -49,6 +50,7 @@ from .calendar import (
 )
 
 __all__ = [
+    "MILES_TO_KM",
     "extract_activity_time_window",
     "create_hr_timeline",
     "create_hourly_steps_chart",
